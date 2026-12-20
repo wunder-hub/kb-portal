@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+.env
+*.plaintext.json
+kb_bundle.json

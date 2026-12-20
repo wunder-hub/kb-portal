@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Wunder Digital — База знаний и AI-агент</title>
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <!-- PASSWORD GATE -->
+  <div id="gate" class="gate">
+    <div class="gate-card">
+      <div class="brand-badge">WUNDER DIGITAL · KNOWLEDGE BASE</div>
+      <h1>Доступ к базе знаний</h1>
+      <p class="gate-sub">
+        База зашифрована алгоритмом <strong>AES-256-GCM</strong>. Расшифровка выполняется локально в вашем браузере — пароль не передаётся на сторонние серверы.
+      </p>
+      <form id="unlock-form" class="gate-form" autocomplete="off">
+        <div class="input-wrap">
+          <input id="password-input" type="password" placeholder="Введите пароль доступа" required autofocus />
+          <button type="button" id="toggle-pw" class="icon-btn" title="Показать пароль">👁</button>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="remember-session" checked />
+          <span>Запомнить до закрытия вкладки</span>
+        </label>
+        <button type="submit" id="unlock-btn" class="primary-btn">Открыть базу знаний</button>
+        <div id="gate-error" class="gate-error" role="alert"></div>
+      </form>
+      <div id="gate-meta" class="gate-meta">Загрузка метаданных…</div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="logo-dot"></span>
+        <strong>Wunder KB</strong>
+        <span id="stats-pill" class="pill muted">118 страниц</span>
+      </div>
+      <div class="topbar-center">
+        <input id="global-search" type="search" placeholder="Быстрый поиск по всей базе (⌘K / Ctrl+K)…" />
+      </div>
+      <div class="topbar-right">
+        <button id="open-contradictions" class="ghost-btn" title="Открытые противоречия">⚠ Противоречия</button>
+        <button id="open-graph" class="ghost-btn" title="Граф связей текущей страницы">◈ Граф</button>
+        <button id="open-settings" class="ghost-btn" title="Настройки AI-агента (BYOK)">⚙ Агент</button>
+        <button id="toggle-theme" class="ghost-btn" title="Сменить тему">◐</button>
+        <button id="lock-btn" class="ghost-btn danger" title="Заблокировать и очистить сессию">🔒</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <div class="cat-tabs" id="cat-tabs">
+          <button class="cat-tab active" data-cat="all">Все</button>
+          <button class="cat-tab" data-cat="sources">Источники</button>
+          <button class="cat-tab" data-cat="concepts">Концепты</button>
+          <button class="cat-tab" data-cat="entities">Сущности</button>
+          <button class="cat-tab" data-cat="cases">Кейсы</button>
+          <button class="cat-tab" data-cat="syntheses">Синтезы</button>
+        </div>
+
+        <div class="filter-row">
+          <select id="filter-status" aria-label="Статус">
+            <option value="all">Статус: все</option>
+            <option value="active">active</option>
+            <option value="needs-verification">needs-verification</option>
+          </select>
+          <select id="filter-market" aria-label="Рынок">
+            <option value="all">Рынок: все</option>
+            <option value="KZ">KZ</option>
+            <option value="UZ">UZ</option>
+            <option value="BY">BY</option>
+            <option value="RU">RU</option>
+            <option value="ALL">ALL</option>
+          </select>
+        </div>
+
+        <div id="page-list" class="page-list"></div>
+      </aside>
+
+      <!-- CENTER READER -->
+      <main class="reader" id="reader">
+        <div id="reader-meta" class="reader-meta"></div>
+        <div id="reader-warning" class="reader-warning hidden"></div>
+        <article id="reader-content" class="markdown-body"></article>
+        <section id="reader-links" class="reader-links"></section>
+      </main>
+
+      <!-- RIGHT AI AGENT PANEL -->
+      <aside class="agent-panel">
+        <div class="agent-header">
+          <div>
+            <strong>AI-агент поиска</strong>
+            <span id="agent-mode-badge" class="pill accent">Локальный BM25</span>
+          </div>
+          <button id="clear-chat" class="ghost-btn small" title="Очистить диалог">Очистить</button>
+        </div>
+
+        <div class="quick-prompts" id="quick-prompts">
+          <button class="chip" data-q="Какие оговорки по кейсам Limonhis и BI Group?">Limonhis и BI Group</button>
+          <button class="chip" data-q="Что утверждено по году основания и стандарту сервиса 120%?">Год основания и сервис</button>
+          <button class="chip" data-q="Какие 9 УТП и 4 продукта в матрице продаж SEO и GEO?">SEO и GEO матрица</button>
+          <button class="chip" data-q="Какие открытые противоречия сейчас есть в базе знаний?">Противоречия SSOT</button>
+        </div>
+
+        <div id="chat-messages" class="chat-messages"></div>
+
+        <form id="chat-form" class="chat-form">
+          <textarea id="chat-input" rows="2" placeholder="Задайте вопрос по базе знаний Wunder…" required></textarea>
+          <button type="submit" id="chat-send" class="primary-btn">Найти</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL (BYOK LLM) -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Настройки AI-агента (BYOK)</h2>
+        <button class="icon-btn" data-close-modal>✕</button>
+      </div>
+      <p class="muted-text">
+        По умолчанию агент работает <strong>локально в браузере</strong> (BM25 + цитаты + проверка противоречий, без ключей). Для генеративных RAG-ответов вы можете указать свой API-ключ — он хранится <strong>только в вашем браузере</strong> (`localStorage`) и никогда не попадает в GitHub.
+      </p>
+      <div class="form-field">
+        <label for="llm-provider">Режим агента</label>
+        <select id="llm-provider">
+          <option value="local">Локальный BM25-агент (без API-ключа)</option>
+          <option value="gemini">Google Gemini (RAG в браузере, BYOK)</option>
+          <option value="openai">OpenAI (RAG в браузере, BYOK)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="llm-model">Модель</label>
+        <input id="llm-model" type="text" placeholder="gemini-2.5-flash или gpt-4o-mini" />
+      </div>
+      <div class="form-field">
+        <label for="llm-key">API-ключ (хранится только локально)</label>
+        <input id="llm-key" type="password" placeholder="Вставьте API-ключ…" />
+      </div>
+      <div class="modal-actions">
+        <button id="save-settings" class="primary-btn">Сохранить</button>
+        <button id="reset-settings" class="ghost-btn danger">Сбросить ключ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRAPH MODAL -->
+  <div id="graph-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h2 id="graph-title">Граф связей</h2>
+        <button class="icon-btn" data-close-modal>✕</button>
+      </div>
+      <div id="graph-canvas-wrap" class="graph-wrap"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>
