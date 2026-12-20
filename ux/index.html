@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Wunder Digital KZ — База знаний</title>
+  <link rel="stylesheet" href="../css/wunder.css?v=20261220-4" />
+  <link rel="stylesheet" href="../assets/styles.css?v=20261220-4" />
+  <link rel="stylesheet" href="./portal.css" />
+</head>
+<body class="wd" data-wd-theme="dark">
+  <!-- PASSWORD GATE -->
+  <div id="gate" class="gate wd-end" data-wd-theme="dark">
+    <img class="wd-logo" src="../assets/wunder.webp" alt="" aria-hidden="true" />
+    <header class="wd-bar gate-bar">
+      <div class="wd-frame wd-row">
+        <img class="wd-logo" src="../assets/wunder.webp" alt="Wunder Digital" />
+        <span class="wd-label">WUNDER DIGITAL KZ</span>
+      </div>
+    </header>
+
+    <main class="gate-main">
+      <div class="wd-frame gate-grid">
+        <div>
+          <div class="wd-kicker">Корпоративная база знаний</div>
+          <h1 class="wd-heading gate-title">БАЗА ЗНАНИЙ <span class="wd-accent">WUNDER KZ</span></h1>
+          <p class="wd-lead">Найдите услугу, кейс, шаблон или рабочую инструкцию. Поиск выполняется в вашем браузере.</p>
+        </div>
+
+        <div class="gate-panel">
+          <form id="unlock-form" class="gate-form" autocomplete="off">
+            <label class="wd-field">
+              <span>Пароль доступа</span>
+              <div class="input-wrap">
+                <input id="password-input" type="password" placeholder="Введите пароль" aria-describedby="gate-error" required autofocus />
+                <button type="button" id="toggle-pw" class="wd-btn wd-btn--line icon-toggle">Показать</button>
+              </div>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="remember-session" />
+              <span>Запомнить до закрытия вкладки</span>
+            </label>
+            <button type="submit" id="unlock-btn" class="wd-btn gate-submit">
+              <span>Войти</span>
+              <span class="wd-arrow" aria-hidden="true">→</span>
+            </button>
+            <div id="gate-error" class="gate-error" role="alert"></div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  
+  <div id="app" class="kb-app hidden">
+    <a class="kb-skip" href="#content">К содержимому</a>
+    <aside class="kb-side">
+      <a class="kb-brand" href="#view:home"><img src="../assets/wunder.webp" class="wd-logo" alt="Wunder Digital"><span>БАЗА ЗНАНИЙ · KZ</span></a>
+      <nav id="nav" aria-label="Разделы базы знаний"></nav>
+      <div class="kb-side-footer"><span>Внутренний портал</span><button id="logout" type="button">Выйти</button></div>
+    </aside>
+    <div class="kb-shell">
+      <header class="kb-header"><span id="location-label">Обзор</span><div><button id="theme" type="button">Тема</button><button id="mobile-logout" type="button">Выйти</button><button id="top-search" type="button">Поиск <kbd>/</kbd></button></div></header>
+      <main id="content" tabindex="-1"></main>
+    </div>
+  </div>
+  <script type="module" src="./portal.js"></script>
+</body></html>
