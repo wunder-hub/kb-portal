@@ -1,7 +1,7 @@
 // Wunder Digital — Encrypted Knowledge Base Portal & Built-in AI Search Agent
 const SESSION_KEY = "wunder_kb_pw_session";
 const LLM_CFG_KEY = "wunder_kb_llm_cfg";
-const THEME_KEY = "wunder_kb_theme";
+const THEME_KEY = "wunder_kb_wd_theme_v2";
 
 let KB = null;
 let PAGES_BY_SLUG = new Map();
@@ -172,11 +172,11 @@ function renderMarkdown(md) {
     if (!inTable) return;
     const head = tableRows[0] || [];
     const body = tableRows.slice(2);
-    let html = "<table><thead><tr>" + head.map((c) => `<th>${renderInline(c)}</th>`).join("") + "</tr></thead><tbody>";
+    let html = '<div class="table-scroll"><table><thead><tr>' + head.map((c) => `<th>${renderInline(c)}</th>`).join("") + "</tr></thead><tbody>";
     for (const r of body) {
       html += "<tr>" + r.map((c) => `<td>${renderInline(c)}</td>`).join("") + "</tr>";
     }
-    html += "</tbody></table>";
+    html += "</tbody></table></div>";
     out.push(html);
     inTable = false;
     tableRows = [];
@@ -535,8 +535,8 @@ async function unlockWithPassword(password, saveSession) {
 }
 
 async function init() {
-  // Theme (default: Wunder Light Paper for long-form reading per docs/design.md)
-  const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+  // Theme (default: Wunder Dark #121211 + Gold #FFC43F; toggleable to Light Paper #F2EEE5)
+  const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
   document.body.setAttribute("data-wd-theme", savedTheme);
 
   // Public meta
