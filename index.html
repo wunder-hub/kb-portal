@@ -1,109 +1,157 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Wunder Digital — База знаний и AI-агент</title>
+  <link rel="stylesheet" href="./css/wunder.css" />
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>
-<body>
-  <!-- PASSWORD GATE -->
-  <div id="gate" class="gate">
-    <div class="gate-card">
-      <div class="brand-badge">WUNDER DIGITAL · KNOWLEDGE BASE</div>
-      <h1>Доступ к базе знаний</h1>
-      <p class="gate-sub">
-        База зашифрована алгоритмом <strong>AES-256-GCM</strong>. Расшифровка выполняется локально в вашем браузере — пароль не передаётся на сторонние серверы.
-      </p>
-      <form id="unlock-form" class="gate-form" autocomplete="off">
-        <div class="input-wrap">
-          <input id="password-input" type="password" placeholder="Введите пароль доступа" required autofocus />
-          <button type="button" id="toggle-pw" class="icon-btn" title="Показать пароль">👁</button>
+<body class="wd" data-wd-theme="light">
+  <!-- PASSWORD GATE (Wunder Dark Cover / End Aesthetic) -->
+  <div id="gate" class="gate wd-end" data-wd-theme="dark">
+    <img class="wd-logo" src="./assets/wunder.webp" alt="" aria-hidden="true" />
+    <header class="wd-bar gate-bar">
+      <div class="wd-frame wd-row">
+        <img class="wd-logo" src="./assets/wunder.webp" alt="Wunder Digital" />
+        <span class="wd-label">KNOWLEDGE BASE · AES-256-GCM</span>
+      </div>
+    </header>
+
+    <main class="gate-main">
+      <div class="wd-frame gate-grid">
+        <div class="gate-copy">
+          <div class="wd-kicker">Wunder Digital · Корпоративная база знаний</div>
+          <h1 class="wd-heading gate-title">
+            ЕДИНЫЙ ПОРТАЛ <span class="wd-accent">ЗНАНИЙ И ПОИСКА</span>
+          </h1>
+          <p class="wd-lead">
+            База зашифрована алгоритмом AES-256-GCM. Расшифровка выполняется локально в браузере — пароль не передаётся на сторонние серверы.
+          </p>
+          <dl class="wd-stats gate-stats">
+            <div><dt>страниц в базе</dt><dd id="gate-stat-pages">118</dd></div>
+            <div><dt>карточек кейсов</dt><dd>36</dd></div>
+            <div><dt>защита</dt><dd>AES</dd></div>
+            <div><dt>поиск и RAG</dt><dd>AI</dd></div>
+          </dl>
         </div>
-        <label class="checkbox-row">
-          <input type="checkbox" id="remember-session" checked />
-          <span>Запомнить до закрытия вкладки</span>
-        </label>
-        <button type="submit" id="unlock-btn" class="primary-btn">Открыть базу знаний</button>
-        <div id="gate-error" class="gate-error" role="alert"></div>
-      </form>
-      <div id="gate-meta" class="gate-meta">Загрузка метаданных…</div>
-    </div>
+
+        <div class="gate-panel">
+          <div class="wd-kicker">Авторизация доступа</div>
+          <form id="unlock-form" class="gate-form" autocomplete="off">
+            <label class="wd-field">
+              <span>Пароль доступа</span>
+              <div class="input-wrap">
+                <input id="password-input" type="password" placeholder="Введите корпоративный пароль" required autofocus />
+                <button type="button" id="toggle-pw" class="wd-btn wd-btn--line icon-toggle" title="Показать пароль" aria-label="Показать пароль">Показать</button>
+              </div>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="remember-session" checked />
+              <span>Запомнить до закрытия вкладки</span>
+            </label>
+            <button type="submit" id="unlock-btn" class="wd-btn gate-submit">
+              <span>Открыть базу знаний</span>
+              <span class="wd-arrow" aria-hidden="true">→</span>
+            </button>
+            <div id="gate-error" class="gate-error" role="alert"></div>
+          </form>
+          <div id="gate-meta" class="gate-meta">Загрузка метаданных…</div>
+        </div>
+      </div>
+    </main>
   </div>
 
-  <!-- MAIN APP -->
+  <!-- MAIN WORKSPACE -->
   <div id="app" class="app hidden">
-    <header class="topbar">
-      <div class="topbar-left">
-        <span class="logo-dot"></span>
-        <strong>Wunder KB</strong>
-        <span id="stats-pill" class="pill muted">118 страниц</span>
-      </div>
-      <div class="topbar-center">
-        <input id="global-search" type="search" placeholder="Быстрый поиск по всей базе (⌘K / Ctrl+K)…" />
-      </div>
-      <div class="topbar-right">
-        <button id="open-contradictions" class="ghost-btn" title="Открытые противоречия">⚠ Противоречия</button>
-        <button id="open-graph" class="ghost-btn" title="Граф связей текущей страницы">◈ Граф</button>
-        <button id="open-settings" class="ghost-btn" title="Настройки AI-агента (BYOK)">⚙ Агент</button>
-        <button id="toggle-theme" class="ghost-btn" title="Сменить тему">◐</button>
-        <button id="lock-btn" class="ghost-btn danger" title="Заблокировать и очистить сессию">🔒</button>
+    <header class="wd-bar topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <button id="toggle-sidebar" class="wd-btn wd-btn--line mobile-only" aria-label="Разделы">Разделы</button>
+          <a href="#company-sales-book-handbook" class="brand-link" data-slug="company-sales-book-handbook" aria-label="Wunder Digital Knowledge Base">
+            <img class="wd-logo topbar-logo" src="./assets/wunder.webp" alt="Wunder Digital" />
+          </a>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <span id="stats-pill" class="wd-label topbar-stats">118 СТРАНИЦ</span>
+        </div>
+
+        <div class="topbar-center">
+          <label class="search-shell">
+            <span class="sr-only">Быстрый поиск по базе знаний</span>
+            <input id="global-search" type="search" placeholder="Поиск по базе знаний (⌘K / Ctrl+K)…" />
+          </label>
+        </div>
+
+        <div class="topbar-right">
+          <button id="open-contradictions" class="wd-btn wd-btn--line" title="Открытые противоречия">Противоречия</button>
+          <button id="open-graph" class="wd-btn wd-btn--line" title="Граф связей текущей страницы">Граф</button>
+          <button id="open-settings" class="wd-btn wd-btn--line" title="Настройки AI-агента (BYOK)">Агент</button>
+          <button id="toggle-theme" class="wd-btn wd-btn--line" title="Переключить тему (Светлая / Тёмная)">Тема</button>
+          <button id="toggle-agent" class="wd-btn wd-btn--line mobile-only" aria-label="AI-агент">AI</button>
+          <button id="lock-btn" class="wd-btn wd-btn--line" title="Заблокировать и очистить сессию">Выход</button>
+        </div>
       </div>
     </header>
 
     <div class="workspace">
       <!-- LEFT SIDEBAR -->
-      <aside class="sidebar">
-        <div class="cat-tabs" id="cat-tabs">
-          <button class="cat-tab active" data-cat="all">Все</button>
-          <button class="cat-tab" data-cat="sources">Источники</button>
-          <button class="cat-tab" data-cat="concepts">Концепты</button>
-          <button class="cat-tab" data-cat="entities">Сущности</button>
-          <button class="cat-tab" data-cat="cases">Кейсы</button>
-          <button class="cat-tab" data-cat="syntheses">Синтезы</button>
-        </div>
-
-        <div class="filter-row">
-          <select id="filter-status" aria-label="Статус">
-            <option value="all">Статус: все</option>
-            <option value="active">active</option>
-            <option value="needs-verification">needs-verification</option>
-          </select>
-          <select id="filter-market" aria-label="Рынок">
-            <option value="all">Рынок: все</option>
-            <option value="KZ">KZ</option>
-            <option value="UZ">UZ</option>
-            <option value="BY">BY</option>
-            <option value="RU">RU</option>
-            <option value="ALL">ALL</option>
-          </select>
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-head">
+          <div class="wd-kicker">Навигация по базе</div>
+          <div class="cat-tabs" id="cat-tabs" role="tablist">
+            <button class="cat-tab active" data-cat="all" role="tab">Все</button>
+            <button class="cat-tab" data-cat="sources" role="tab">Источники</button>
+            <button class="cat-tab" data-cat="concepts" role="tab">Концепты</button>
+            <button class="cat-tab" data-cat="entities" role="tab">Сущности</button>
+            <button class="cat-tab" data-cat="cases" role="tab">Кейсы</button>
+            <button class="cat-tab" data-cat="syntheses" role="tab">Синтезы</button>
+          </div>
+          <div class="filter-row">
+            <select id="filter-status" aria-label="Фильтр по статусу">
+              <option value="all">Статус: все</option>
+              <option value="active">active</option>
+              <option value="needs-verification">needs-verification</option>
+            </select>
+            <select id="filter-market" aria-label="Фильтр по рынку">
+              <option value="all">Рынок: все</option>
+              <option value="KZ">KZ</option>
+              <option value="UZ">UZ</option>
+              <option value="BY">BY</option>
+              <option value="RU">RU</option>
+              <option value="ALL">ALL</option>
+            </select>
+          </div>
+          <div id="list-count" class="list-count">Показано: 118</div>
         </div>
 
         <div id="page-list" class="page-list"></div>
       </aside>
 
-      <!-- CENTER READER -->
+      <!-- CENTER EDITORIAL READER -->
       <main class="reader" id="reader">
-        <div id="reader-meta" class="reader-meta"></div>
-        <div id="reader-warning" class="reader-warning hidden"></div>
-        <article id="reader-content" class="markdown-body"></article>
-        <section id="reader-links" class="reader-links"></section>
+        <div class="reader-inner">
+          <div id="reader-kicker" class="wd-kicker">Документ</div>
+          <div id="reader-meta" class="reader-meta"></div>
+          <div id="reader-warning" class="reader-warning hidden" data-wd-theme="yellow"></div>
+          <article id="reader-content" class="markdown-body"></article>
+          <section id="reader-links" class="reader-links"></section>
+        </div>
       </main>
 
       <!-- RIGHT AI AGENT PANEL -->
-      <aside class="agent-panel">
+      <aside id="agent-panel" class="agent-panel">
         <div class="agent-header">
           <div>
-            <strong>AI-агент поиска</strong>
-            <span id="agent-mode-badge" class="pill accent">Локальный BM25</span>
+            <div class="wd-kicker agent-kicker">AI-агент поиска</div>
+            <span id="agent-mode-badge" class="wd-badge accent">Локальный BM25</span>
           </div>
-          <button id="clear-chat" class="ghost-btn small" title="Очистить диалог">Очистить</button>
+          <button id="clear-chat" class="wd-btn wd-btn--line btn-xs" title="Очистить диалог">Очистить</button>
         </div>
 
         <div class="quick-prompts" id="quick-prompts">
           <button class="chip" data-q="Какие оговорки по кейсам Limonhis и BI Group?">Limonhis и BI Group</button>
-          <button class="chip" data-q="Что утверждено по году основания и стандарту сервиса 120%?">Год основания и сервис</button>
+          <button class="chip" data-q="Что утверждено по году основания и стандарту сервиса 120%?">2013 и сервис 120%</button>
           <button class="chip" data-q="Какие 9 УТП и 4 продукта в матрице продаж SEO и GEO?">SEO и GEO матрица</button>
           <button class="chip" data-q="Какие открытые противоречия сейчас есть в базе знаний?">Противоречия SSOT</button>
         </div>
@@ -112,51 +160,60 @@
 
         <form id="chat-form" class="chat-form">
           <textarea id="chat-input" rows="2" placeholder="Задайте вопрос по базе знаний Wunder…" required></textarea>
-          <button type="submit" id="chat-send" class="primary-btn">Найти</button>
+          <button type="submit" id="chat-send" class="wd-btn chat-submit">
+            <span>Найти</span>
+            <span class="wd-arrow" aria-hidden="true">→</span>
+          </button>
         </form>
       </aside>
     </div>
   </div>
 
   <!-- SETTINGS MODAL (BYOK LLM) -->
-  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>Настройки AI-агента (BYOK)</h2>
-        <button class="icon-btn" data-close-modal>✕</button>
+        <div>
+          <div class="wd-kicker">Конфигурация агента</div>
+          <h2 id="settings-title" class="wd-title modal-title">Настройки AI-агента (BYOK)</h2>
+        </div>
+        <button class="wd-btn wd-btn--line btn-xs" data-close-modal aria-label="Закрыть">Закрыть</button>
       </div>
       <p class="muted-text">
-        По умолчанию агент работает <strong>локально в браузере</strong> (BM25 + цитаты + проверка противоречий, без ключей). Для генеративных RAG-ответов вы можете указать свой API-ключ — он хранится <strong>только в вашем браузере</strong> (`localStorage`) и никогда не попадает в GitHub.
+        По умолчанию агент работает <strong>локально в браузере</strong> (BM25 + цитаты + проверка противоречий, без ключей). Для генеративных RAG-ответов укажите свой API-ключ — он хранится <strong>только в <code>localStorage</code> вашего браузера</strong> и не попадает в GitHub.
       </p>
-      <div class="form-field">
-        <label for="llm-provider">Режим агента</label>
+      <label class="wd-field">
+        <span>Режим агента</span>
         <select id="llm-provider">
           <option value="local">Локальный BM25-агент (без API-ключа)</option>
           <option value="gemini">Google Gemini (RAG в браузере, BYOK)</option>
           <option value="openai">OpenAI (RAG в браузере, BYOK)</option>
         </select>
-      </div>
-      <div class="form-field">
-        <label for="llm-model">Модель</label>
+      </label>
+      <label class="wd-field">
+        <span>Модель</span>
         <input id="llm-model" type="text" placeholder="gemini-2.5-flash или gpt-4o-mini" />
-      </div>
-      <div class="form-field">
-        <label for="llm-key">API-ключ (хранится только локально)</label>
+      </label>
+      <label class="wd-field">
+        <span>API-ключ (только в вашем браузере)</span>
         <input id="llm-key" type="password" placeholder="Вставьте API-ключ…" />
-      </div>
+      </label>
       <div class="modal-actions">
-        <button id="save-settings" class="primary-btn">Сохранить</button>
-        <button id="reset-settings" class="ghost-btn danger">Сбросить ключ</button>
+        <button id="save-settings" class="wd-btn"><span>Сохранить</span><span class="wd-arrow">→</span></button>
+        <button id="reset-settings" class="wd-btn wd-btn--line">Сбросить ключ</button>
       </div>
     </div>
   </div>
 
   <!-- GRAPH MODAL -->
-  <div id="graph-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="graph-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="graph-title">
     <div class="modal-card modal-wide">
       <div class="modal-head">
-        <h2 id="graph-title">Граф связей</h2>
-        <button class="icon-btn" data-close-modal>✕</button>
+        <div>
+          <div class="wd-kicker">Локальный граф связей</div>
+          <h2 id="graph-title" class="wd-title modal-title">Граф связей</h2>
+        </div>
+        <button class="wd-btn wd-btn--line btn-xs" data-close-modal aria-label="Закрыть">Закрыть</button>
       </div>
       <div id="graph-canvas-wrap" class="graph-wrap"></div>
     </div>

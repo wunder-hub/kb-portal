@@ -262,14 +262,16 @@ function renderPageList() {
   });
 
   const el = document.getElementById("page-list");
+  const countEl = document.getElementById("list-count");
+  if (countEl) countEl.textContent = `Показано: ${list.length}`;
   if (!list.length) {
-    el.innerHTML = `<div style="padding:16px;color:var(--muted);font-size:12.5px;">Ничего не найдено по фильтрам.</div>`;
+    el.innerHTML = `<div style="padding:16px;color:var(--wd-muted);font-size:13px;">Ничего не найдено по фильтрам.</div>`;
     return;
   }
   el.innerHTML = list
     .map((p) => {
       const active = p.slug === CURRENT_SLUG ? "active" : "";
-      const m = p.market ? `<span class="pill muted">${escHtml(p.market)}</span>` : "";
+      const m = p.market ? `<span>· ${escHtml(p.market)}</span>` : "";
       return `<button class="page-item ${active}" data-slug="${escHtml(p.slug)}">
         <div class="page-item-title">
           <span class="status-dot ${escHtml(p.status)}"></span>
@@ -287,16 +289,19 @@ function openPage(slug) {
   CURRENT_SLUG = slug;
   location.hash = encodeURIComponent(slug);
 
+  const kickerEl = document.getElementById("reader-kicker");
+  if (kickerEl) kickerEl.textContent = `${p.category} · ${p.path}`;
+
   const metaEl = document.getElementById("reader-meta");
   const badges = [
-    `<span class="pill ${p.status === "active" ? "green" : "amber"}">${escHtml(p.status)}</span>`,
-    `<span class="pill muted">${escHtml(p.category)}</span>`,
+    `<span class="wd-badge ${p.status === "active" ? "solid" : "gold"}">${escHtml(p.status)}</span>`,
+    `<span class="wd-badge">${escHtml(p.category)}</span>`,
   ];
-  if (p.market) badges.push(`<span class="pill muted">${escHtml(p.market)}</span>`);
-  if (p.year) badges.push(`<span class="pill muted">${escHtml(String(p.year))}</span>`);
-  if (p.external_usage_rights) badges.push(`<span class="pill amber">NDA: ${escHtml(p.external_usage_rights)}</span>`);
-  if (p.updated) badges.push(`<span class="pill muted">обн. ${escHtml(p.updated)}</span>`);
-  if (p.source_url) badges.push(`<a href="${escHtml(p.source_url)}" target="_blank" rel="noopener">GitHub SSOT ↗</a>`);
+  if (p.market) badges.push(`<span class="wd-badge">${escHtml(p.market)}</span>`);
+  if (p.year) badges.push(`<span class="wd-badge">${escHtml(String(p.year))}</span>`);
+  if (p.external_usage_rights) badges.push(`<span class="wd-badge gold">NDA: ${escHtml(p.external_usage_rights)}</span>`);
+  if (p.updated) badges.push(`<span class="wd-badge">обн. ${escHtml(p.updated)}</span>`);
+  if (p.source_url) badges.push(`<a class="wd-link" href="${escHtml(p.source_url)}" target="_blank" rel="noopener"><span>GitHub SSOT</span><span class="wd-arrow">→</span></a>`);
   metaEl.innerHTML = badges.join("");
 
   const warnEl = document.getElementById("reader-warning");
@@ -342,15 +347,15 @@ function renderGraph(centerSlug) {
     nodes.push({ slug, x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle), isCenter: false, status: p?.status || "active" });
   });
 
-  const lines = nodes.slice(1).map((n) => `<line x1="${cx}" y1="${cy}" x2="${n.x}" y2="${n.y}" stroke="#475569" stroke-opacity="0.55" stroke-width="1.5"/>`).join("");
+  const lines = nodes.slice(1).map((n) => `<line x1="${cx}" y1="${cy}" x2="${n.x}" y2="${n.y}" stroke="var(--wd-line)" stroke-width="1.5"/>`).join("");
   const circles = nodes
     .map((n) => {
-      const fill = n.isCenter ? "#6366f1" : n.status === "needs-verification" ? "#f59e0b" : "#22c55e";
-      const rad = n.isCenter ? 14 : 8;
+      const fill = n.isCenter ? "var(--wd-color-gold)" : n.status === "needs-verification" ? "var(--wd-color-ochre)" : "var(--wd-ink)";
+      const rad = n.isCenter ? 14 : 7;
       const label = n.slug.length > 26 ? n.slug.slice(0, 25) + "…" : n.slug;
       return `<g class="graph-node" data-slug="${escHtml(n.slug)}" style="cursor:pointer">
-        <circle cx="${n.x}" cy="${n.y}" r="${rad}" fill="${fill}" stroke="#0b0f17" stroke-width="2"/>
-        <text x="${n.x}" y="${n.y + rad + 13}" text-anchor="middle" fill="currentColor" font-size="11">${escHtml(label)}</text>
+        <circle cx="${n.x}" cy="${n.y}" r="${rad}" fill="${fill}" stroke="var(--wd-bg)" stroke-width="2"/>
+        <text x="${n.x}" y="${n.y + rad + 14}" text-anchor="middle" fill="var(--wd-ink)" font-family="Manrope, Arial, sans-serif" font-weight="700" font-size="11">${escHtml(label)}</text>
       </g>`;
     })
     .join("");
@@ -525,27 +530,31 @@ async function unlockWithPassword(password, saveSession) {
     sessionStorage.removeItem(SESSION_KEY);
   } finally {
     btn.disabled = false;
-    btn.textContent = "Открыть базу знаний";
+    btn.textContent = "Открыть базу знаний →";
   }
 }
 
 async function init() {
-  // Theme
-  const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
-  document.documentElement.setAttribute("data-theme", savedTheme);
+  // Theme (default: Wunder Light Paper for long-form reading per docs/design.md)
+  const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+  document.body.setAttribute("data-wd-theme", savedTheme);
 
   // Public meta
   try {
     const m = await (await fetch("./data/meta.json", { cache: "no-store" })).json();
     document.getElementById("gate-meta").textContent = `Страниц в зашифрованном пакете: ${m.page_count} · Сборка: ${m.built_at.slice(0, 10)}`;
+    const statEl = document.getElementById("gate-stat-pages");
+    if (statEl) statEl.textContent = String(m.page_count);
   } catch {
     document.getElementById("gate-meta").textContent = "AES-256-GCM · PBKDF2-SHA256";
   }
 
   // Gate handlers
-  document.getElementById("toggle-pw").addEventListener("click", () => {
+  document.getElementById("toggle-pw").addEventListener("click", (e) => {
     const inp = document.getElementById("password-input");
-    inp.type = inp.type === "password" ? "text" : "password";
+    const isPw = inp.type === "password";
+    inp.type = isPw ? "text" : "password";
+    e.currentTarget.textContent = isPw ? "Скрыть" : "Показать";
   });
 
   document.getElementById("unlock-form").addEventListener("submit", (e) => {
@@ -566,10 +575,21 @@ async function init() {
       e.preventDefault();
       openPage(link.dataset.slug);
       document.getElementById("graph-modal").classList.add("hidden");
+      document.getElementById("sidebar")?.classList.remove("open");
     }
     if (e.target.matches("[data-close-modal]") || e.target.classList.contains("modal")) {
       document.querySelectorAll(".modal").forEach((m) => m.classList.add("hidden"));
     }
+  });
+
+  // Mobile drawers
+  document.getElementById("toggle-sidebar")?.addEventListener("click", () => {
+    document.getElementById("sidebar")?.classList.toggle("open");
+    document.getElementById("agent-panel")?.classList.remove("open");
+  });
+  document.getElementById("toggle-agent")?.addEventListener("click", () => {
+    document.getElementById("agent-panel")?.classList.toggle("open");
+    document.getElementById("sidebar")?.classList.remove("open");
   });
 
   // Category tabs & filters
@@ -601,9 +621,9 @@ async function init() {
     document.getElementById("graph-modal").classList.remove("hidden");
   });
   document.getElementById("toggle-theme").addEventListener("click", () => {
-    const cur = document.documentElement.getAttribute("data-theme");
+    const cur = document.body.getAttribute("data-wd-theme") || "light";
     const next = cur === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
+    document.body.setAttribute("data-wd-theme", next);
     localStorage.setItem(THEME_KEY, next);
   });
   document.getElementById("lock-btn").addEventListener("click", () => {
