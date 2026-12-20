@@ -20,6 +20,9 @@ const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), "
 const wikiDir = process.argv[2]
   ? path.resolve(process.argv[2])
   : path.resolve(repoRoot, "..", "WUNDER OBSIDIAN", "wiki");
+const kbMapPath = process.argv[3]
+  ? path.resolve(process.argv[3])
+  : path.resolve(repoRoot, "..", "bdm", "data", "kb-map.json");
 
 if (!fs.existsSync(wikiDir)) {
   console.error(`ERROR: Wiki directory not found: ${wikiDir}`);
@@ -161,10 +164,16 @@ for (const p of pages) {
   p.backlinks = [...(backlinksMap.get(p.slug) || [])].filter((l) => validSlugs.has(l)).sort();
 }
 
+const kbMap = fs.existsSync(kbMapPath)
+  ? JSON.parse(fs.readFileSync(kbMapPath, "utf8"))
+  : null;
+
 const payload = {
-  version: "1.0",
+  version: "2.0",
+  edition: kbMap?.edition || "Wunder Digital KZ",
   built_at: new Date().toISOString(),
   page_count: pages.length,
+  kb_map: kbMap,
   pages,
 };
 
